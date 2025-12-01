@@ -243,6 +243,7 @@ void ra_scheduler::handle_rach_indication_impl(const rach_indication_message& ms
     // As per Section 5.1.3, TS 38.321, and from Section 5.3.2, TS 38.211, slot_idx uses as the numerology of reference
     // 15kHz for long PRACH Formats (i.e, slot_idx = subframe index); whereas, for short PRACH formats, it uses the same
     // numerology as the SCS common (i.e, slot_idx = actual slot index within the frame).
+    fmt::println("time now is sfn={} slot={}", msg.slot_rx.sfn(), msg.slot_rx.slot_index());
     const unsigned slot_idx = prach_format_is_long ? msg.slot_rx.subframe_index() : msg.slot_rx.slot_index();
     const uint16_t ra_rnti  = get_ra_rnti(slot_idx, prach_occ.start_symbol, prach_occ.frequency_index);
 
@@ -303,6 +304,7 @@ void ra_scheduler::handle_rach_indication_impl(const rach_indication_message& ms
         logger.warning("PRACH ignored, as the allocated TC-RNTI={} is already under use", prach_preamble.tc_rnti);
         continue;
       }
+      fmt::println("PRACH accepted, preamble_id ={}, the allocated TC-RNTI={}", prach_preamble.preamble_id, prach_preamble.tc_rnti);
 
       // Store TC-RNTI of the preamble.
       rar_req->tc_rntis.emplace_back(prach_preamble.tc_rnti);

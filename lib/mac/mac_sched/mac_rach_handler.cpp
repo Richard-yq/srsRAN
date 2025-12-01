@@ -76,6 +76,9 @@ void mac_cell_rach_handler_impl::handle_rach_indication(const mac_rach_indicatio
       } else {
         // It is a Contention-based RACH preamble. Allocate TC-RNTI for the UE.
         selected_rnti = parent.rnti_mng.allocate();
+	fmt::println("cell={} preamble id={}: Got PRACH.",
+			fmt::underlying(cell_index),
+			preamble.index);
         if (selected_rnti == rnti_t::INVALID_RNTI) {
           parent.logger.warning("cell={} preamble id={}: Ignoring PRACH. Cause: Failed to allocate TC-RNTI.",
                                 fmt::underlying(cell_index),

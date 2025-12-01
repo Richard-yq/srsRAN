@@ -100,6 +100,10 @@ void phy_to_fapi_results_event_translator::on_new_prach_results(const ul_prach_r
           convert_to_dBFS(result.result.rssi_dB, dBFS_calibration_value), MIN_AVG_RSSI_VALUE, MAX_AVG_RSSI_VALUE),
       {},
       {});
+  fmt::println("slot.slot_index = {}, result.result.rssi_dB = {}",
+		  slot.slot_index(),
+		  std::clamp(convert_to_dBFS(result.result.rssi_dB, dBFS_calibration_value), MIN_AVG_RSSI_VALUE, MAX_AVG_RSSI_VALUE)
+		 );
 
   for (const auto& preamble : result.result.preambles) {
     // NOTE: Clamp values defined in SCF-222 v4.0 Section 3.4.11 Table RACH.indication message body.
@@ -126,6 +130,14 @@ void phy_to_fapi_results_event_translator::on_new_prach_results(const ul_prach_r
                    MIN_PREAMBLE_POWER_VALUE,
                    MAX_PREAMBLE_POWER_VALUE),
         std::clamp(convert_power_to_dB(preamble.detection_metric), MIN_PREAMBLE_SNR_VALUE, MAX_PREAMBLE_SNR_VALUE));
+    fmt::println("preamble Index = {}, power = {} / {}",
+		    preamble.preamble_index,
+		    std::clamp(convert_to_dBFS(convert_power_to_dB(preamble.detection_metric),
+				    dBFS_calibration_value),
+			    MIN_PREAMBLE_POWER_VALUE,
+			    MAX_PREAMBLE_POWER_VALUE),
+		    std::clamp(convert_power_to_dB(preamble.detection_metric), MIN_PREAMBLE_SNR_VALUE, MAX_PREAMBLE_SNR_VALUE)
+		    );
   }
 
   error_type<fapi::validator_report> validation_result = validate_rach_indication(msg);

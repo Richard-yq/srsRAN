@@ -219,6 +219,9 @@ prach_detection_result prach_detector_generic_impl::detect(const prach_buffer& i
     metric_global_den.resize({win_width, nof_shifts});
     srsvec::zero(metric_global_den.get_data());
 
+    std::vector<float> reference_values(nof_shifts, 0.0F);  // One per cyclic shift
+    //std::vector<float> window_mod_square_values(nof_shifts, 0.0F);  // One per cyclic shift
+
     // Iterate over all receive ports.
     for (unsigned i_port = 0; i_port != config.nof_rx_ports; ++i_port) {
       // Iterate all PRACH symbols if they are not combined, otherwise process only one PRACH symbol.
@@ -278,6 +281,8 @@ prach_detection_result prach_detector_generic_impl::detect(const prach_buffer& i
             }
           }
 
+	  reference_values[i_window] = reference;  // ← Save reference for this window
+
           // Select modulus square view for the window.
           span<float> window_mod_square = span<float>(temp2).first(win_width);
 
@@ -335,6 +340,17 @@ prach_detection_result prach_detector_generic_impl::detect(const prach_buffer& i
           (delay < static_cast<float>(max_delay_samples) * 0.8)) {
         prach_detection_result::preamble_indication& info = result.preambles.emplace_back();
         info.preamble_index                               = preamble_index;
+	fmt::println("---------------------------------------------------------------------------------");
+	fmt::println("Compare with the threshold success. peak={} threshold={} preamble_index={}.",
+			peak,
+			threshold,
+			preamble_index);
+	fmt::println("window_metric_global_den={}, window_metric_global_num={}.",
+			window_metric_global_den[delay],
+			window_metric_global_num[delay]);
+	fmt::println("reference={}.",
+			reference_values[i_window]);
+	fmt::println("result.rssi_dB = {}", result.rssi_dB);
         info.time_advance =
             phy_time_unit::from_seconds(static_cast<double>(delay) / static_cast<double>(sample_rate_Hz));
         // Normalize the detection metric with respect to the threshold.
